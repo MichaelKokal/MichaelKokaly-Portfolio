@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { LooseCard } from "./LooseCard";
-import { attachGestures } from "./ring/cards/runtime";
+import { attachGestures, createWriter } from "./ring/cards/runtime";
 import type { Project } from "./ring/cards/projects";
 
 const W = 210;
@@ -35,7 +35,27 @@ export function Carousel({ projects, numbers }: { projects: Project[]; numbers: 
       () => true,
     );
 
+    // Only draws while it is on screen, and only writes what changed.
+    const write = createWriter();
+    // Starts a little before it scrolls in, so the cards are already in place.
+    let onScreen = true;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        onScreen = e.isIntersecting;
+        if (onScreen && !raf) {
+          last = performance.now();
+          raf = requestAnimationFrame(tick);
+        }
+      },
+      { rootMargin: "200px 0px" },
+    );
+    io.observe(el);
+
     const tick = (now: number) => {
+      if (!onScreen) {
+        raf = 0;
+        return;
+      }
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       if (!pointer.dragging) {
@@ -55,15 +75,16 @@ export function Carousel({ projects, numbers }: { projects: Project[]; numbers: 
         const x = a * PITCH + (d - a) * 40;
         const z = -Math.abs(a) * 90;
         const ry = -a * 22;
-        s.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg)`;
-        s.style.zIndex = String(100 - Math.round(Math.abs(d) * 10));
-        s.style.opacity = String(Math.max(0, 1 - Math.max(0, Math.abs(d) - 2.6) * 0.8));
+        write.style(s, "transform", `translate3d(${x.toFixed(1)}px, 0, ${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg)`);
+        write.style(s, "z-index", String(100 - Math.round(Math.abs(d) * 10)));
+        write.style(s, "opacity", String(Math.max(0, 1 - Math.max(0, Math.abs(d) - 2.6) * 0.8)));
       });
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
       detach();
     };
   }, [n]);

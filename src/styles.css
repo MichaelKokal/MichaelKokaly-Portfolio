@@ -531,3 +531,20 @@ h2 { margin-top: 10px; font-family: var(--serif); font-size: clamp(40px, 6vw, 66
   .more-head { margin-top: 64px; }
   .contact .wrap { padding: 80px 18px 90px; }
 }
+
+/* Phones redraw a live blur on every frame of a scroll, which made scrolling
+   stutter. On touch screens the header and the bar are near-solid instead. */
+@media (max-width: 720px), (hover: none) {
+  .header.is-solid {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(239, 235, 228, 0.97);
+  }
+  .ring-hero .headline {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background:
+      linear-gradient(135deg, rgba(255, 252, 247, 0.9), rgba(255, 248, 240, 0.8)) padding-box,
+      linear-gradient(120deg, rgba(255, 255, 255, 0.95), rgba(196, 184, 255, 0.7) 45%, rgba(255, 196, 168, 0.85)) border-box;
+  }
+}

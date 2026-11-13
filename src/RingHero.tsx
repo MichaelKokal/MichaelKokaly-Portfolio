@@ -38,6 +38,8 @@ export function RingHero({ projects, featured, active }: Props) {
   const section = useRef<HTMLElement>(null);
   const bar = useRef<HTMLElement>(null);
   const [solid, setSolid] = useState(false);
+  // Scrolled down from the top: the row holds still while the page moves.
+  const [away, setAway] = useState(false);
 
   const [language, setLanguage] = useState<string | null>(null);
   const languages = useMemo(() => {
@@ -70,6 +72,7 @@ export function RingHero({ projects, featured, active }: Props) {
       const p = Math.min(1, Math.max(0, window.scrollY / h));
       el.style.setProperty("--out", p.toFixed(4));
       setSolid(window.scrollY > h - 70);
+      setAway(window.scrollY > 40);
     };
     const on = () => (raf ||= requestAnimationFrame(update));
     update();
@@ -130,7 +133,7 @@ export function RingHero({ projects, featured, active }: Props) {
                 formation={entrance.formation}
                 expansion={expansion}
                 interactive={stage === "done"}
-                paused={false}
+                paused={away}
                 language={language}
                 reduced={entrance.reduced}
                 bar={bar}

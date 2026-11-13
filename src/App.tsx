@@ -54,9 +54,18 @@ function useActiveSection() {
       }
       setActive(current);
     };
+    // Measured at most once a frame, not on every scroll event.
+    let raf = 0;
+    const on = () => (raf ||= requestAnimationFrame(() => {
+      raf = 0;
+      update();
+    }));
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    window.addEventListener("scroll", on, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", on);
+    };
   }, []);
   return active;
 }

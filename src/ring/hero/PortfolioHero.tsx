@@ -120,7 +120,29 @@ export function PortfolioHero({ projects, formation, expansion, interactive, pau
       () => live.current,
     );
 
+    // Once the row has scrolled off screen it stops drawing altogether, so scrolling
+    // the rest of the page (on a phone above all) isn't slowed by cards nobody sees.
+    let onScreen = true;
+    const io = new IntersectionObserver(([e]) => {
+      onScreen = e.isIntersecting;
+      if (onScreen && !raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    });
+    io.observe(el);
+
     const tick = (now: number) => {
+      if (!onScreen) {
+        raf = 0;
+        ctls.current.forEach((ctl, i) => {
+          if (ctl && playing.current[i]) {
+            playing.current[i] = false;
+            ctl.pause();
+          }
+        });
+        return;
+      }
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       // Read layout before this frame's writes, and only every third frame.
@@ -241,6 +263,7 @@ export function PortfolioHero({ projects, formation, expansion, interactive, pau
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
       ro.disconnect();
       detach();
     };
