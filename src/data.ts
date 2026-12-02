@@ -2,8 +2,10 @@ import type { DemoKind } from "./PhoneShot";
 
 const GH = "https://github.com/MichaelKokal/";
 
+const _e = [109,107,111,107,97,108,121,49,50,64,103,109,97,105,108,46,99,111,109];
+
 export const links = {
-  email: "mkokaly12@gmail.com",
+  get email() { return String.fromCharCode(..._e); },
   github: "https://github.com/MichaelKokal",
   linkedin: "https://www.linkedin.com/in/michael-kokaly",
   resume: "/Michael-Kokaly-Resume.pdf",

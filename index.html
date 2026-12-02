@@ -6,13 +6,88 @@
     <title>Michael Kokaly · Software Engineer</title>
     <meta name="description" content="Michael Kokaly, Computer Science at UIC. Backend and full-stack projects, from a live flight tracker over Chicago to a Redis-compatible database in Go." />
     <meta name="theme-color" content="#efebe4" />
+    <meta name="author" content="Michael Kokaly" />
+    <link rel="canonical" href="https://portfolio.michaelkokaly.com/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Michael Kokaly · Software Engineer" />
+    <meta property="og:description" content="Backend and full-stack projects, from a live flight tracker over Chicago to a Redis-compatible database in Go." />
+    <meta property="og:url" content="https://portfolio.michaelkokaly.com/" />
+    <meta property="og:image" content="https://portfolio.michaelkokaly.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Michael Kokaly · Software Engineer" />
+    <meta name="twitter:description" content="Backend and full-stack projects, from a live flight tracker over Chicago to a Redis-compatible database in Go." />
+    <meta name="twitter:image" content="https://portfolio.michaelkokaly.com/og-image.png" />
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Michael Kokaly",
+      "url": "https://portfolio.michaelkokaly.com",
+      "jobTitle": "Software Engineer",
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "University of Illinois Chicago"
+      },
+      "sameAs": [
+        "https://github.com/MichaelKokal",
+        "https://www.linkedin.com/in/michael-kokaly"
+      ]
+    }
+    </script>
+
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1d1f'/%3E%3Ctext x='16' y='21.5' font-family='Helvetica,Arial,sans-serif' font-weight='600' font-size='14' fill='%23fff' text-anchor='middle'%3EMK%3C/text%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- SEO fallback: replaced by React on load -->
+      <h1>Michael Kokaly &middot; Software Engineer</h1>
+      <p>Computer Science student in the Honors College at the University of Illinois Chicago. I build backends, APIs and the apps on top of them.</p>
+
+      <h2>Featured Projects</h2>
+
+      <h3>Chicago Sky Tracker</h3>
+      <p>Every plane over Chicago, on a map, as it flies. A Spring Boot service polls the OpenSky API every 30 seconds and saves each aircraft position to PostgreSQL. A React and Leaflet map draws the planes live, with flight paths, altitude profiles, playback, airport boards and emergency squawk alerts. Built with Java, Spring Boot, PostgreSQL, Flyway, React, Leaflet, Azure and GitHub Actions.</p>
+
+      <h3>Recall</h3>
+      <p>A Redis-compatible key-value server built from scratch in Go. Speaks the RESP wire protocol over TCP, supports pipelining, about 25 string, key and expiry commands, and sampled expiry sweeps. Profiled with pprof and rebuilt the hot path: a zero-allocation parser and 256 locked shards made pipelined writes 2.8 times faster. Built with Go, TCP, RESP, concurrency primitives, pprof and GitHub Actions.</p>
+
+      <h3>Digital Footprint</h3>
+      <p>A 3D globe of the places you have been. Sign in, drop a pin anywhere on a spinning globe, and attach photos and videos from that trip. Data lives in Supabase with row-level security so each person can only read their own memories. Built with TypeScript, React, Three.js, Supabase, PostgreSQL and Vercel.</p>
+
+      <h3>MOMENTUM</h3>
+      <p>Workouts, tasks, water and food in one daily log. Search more than 13,000 foods from USDA FoodData Central to log calories and macros. No server needed. Built with JavaScript, HTML, CSS and the USDA FoodData Central API.</p>
+
+      <h2>Experience</h2>
+
+      <h3>Mylon Education &mdash; Software Engineering Intern</h3>
+      <p>May 2026 to present, remote. Building an AI assistant that answers staff questions about university HR policies and cites the exact document and page. Built the retrieval pipeline end to end: PDF, DOCX and HTML ingestion, chunking, embeddings, and semantic search with pgvector in PostgreSQL.</p>
+
+      <h3>SYSERCO &mdash; Energy Systems Intern</h3>
+      <p>June 2026 to August 2026, Bridgeview, IL. Rotated through 8 departments, from engineering and panel building to sales and estimating, following projects from bid to install.</p>
+
+      <h3>Elmhurst Park District &mdash; Guest Services Manager</h3>
+      <p>May 2021 to November 2026, Elmhurst, IL. Led and trained a team of 10 to 15 at a facility serving 400 or more visitors a day. Cut guest wait times by 25 percent by reworking staff rotations and concession workflows.</p>
+
+      <h2>About</h2>
+      <p>Computer Science student in the Honors College at the University of Illinois Chicago. B.S. Computer Science, graduating May 2028, GPA 3.83. Coursework includes Data Structures and Algorithms, Software Design, Systems Programming, Computer Architecture, and Object-Oriented Design.</p>
+
+      <h2>Skills</h2>
+      <p>Languages: Java, Python, TypeScript, Go, SQL, C++, C, HTML/CSS. Backend: Spring Boot, FastAPI, Node, Express, REST APIs, OAuth 2.0, JWT. Frontend: React, Vite, Leaflet, Three.js. Data and AI: PostgreSQL, pgvector, Supabase, LlamaIndex, Flyway. Cloud and DevOps: Azure, Vercel, GitHub Actions, Linux, Caddy, Git.</p>
+
+      <h2>Contact</h2>
+      <p>Open to software engineering internships. <a href="https://www.linkedin.com/in/michael-kokaly">LinkedIn</a> · <a href="https://github.com/MichaelKokal">GitHub</a></p>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
