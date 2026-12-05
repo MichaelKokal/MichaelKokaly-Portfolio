@@ -1,7 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Carousel } from "./Carousel";
+import { DropRow } from "./DropRow";
 import { OutLink } from "./OutLink";
 import { PhoneShot } from "./PhoneShot";
-import { featured, jobs, links, more, skills, type Featured } from "./data";
+import { RingHero } from "./RingHero";
+import { featured, jobs, links, skills, type Featured } from "./data";
+import { buildProjects, withPlainCovers, type Project } from "./ring/cards/projects";
 
 const nav = [
   ["projects", "Projects"],
@@ -16,7 +20,7 @@ function useReveal() {
   useEffect(() => {
     const els = document.querySelectorAll<HTMLElement>(".reveal");
     if (!("IntersectionObserver" in window)) {
-      els.forEach((el) => el.classList.add("is-in"));
+      els.forEach((el) => el.classList.add("is-in", "is-settled"));
       return;
     }
     const io = new IntersectionObserver(
@@ -24,6 +28,9 @@ function useReveal() {
         entries.forEach((e) => {
           if (e.isIntersecting) {
             e.target.classList.add("is-in");
+            // Clickable once the fade-in has finished.
+            const el = e.target;
+            window.setTimeout(() => el.classList.add("is-settled"), 750);
             io.unobserve(e.target);
           }
         }),
@@ -81,9 +88,11 @@ function Flow({ flow }: { flow: NonNullable<Featured["flow"]> }) {
   );
 }
 
-function ProjectCard({ p, index }: { p: Featured; index: number }) {
+type Ring = { project: Project; number: number };
+
+function ProjectBlock({ p, index, ring }: { p: Featured; index: number; ring?: Ring }) {
   return (
-    <article className={`project reveal ${p.image ? "has-image" : ""}`} id={`p-${p.id}`}>
+    <article className={`project reveal has-image ${index % 2 ? "is-flipped" : ""}`} id={`p-${p.id}`}>
       <div className="project-main">
         <div className="project-meta">
           <span className="project-index">{String(index + 1).padStart(2, "0")}</span>
@@ -126,14 +135,10 @@ function ProjectCard({ p, index }: { p: Featured; index: number }) {
           )}
         </div>
       </div>
-      {(p.image || p.flow) && (
-        <div className="project-side">
-          {p.image && (
-            <PhoneShot src={p.image} alt={`${p.name} screenshot`} demo={p.demo} />
-          )}
-          {p.flow && <Flow flow={p.flow} />}
-        </div>
-      )}
+      <div className="project-side">
+        {ring ? <PhoneShot project={ring.project} number={ring.number} demo={p.demo} image={p.image} /> : <div className="shot" />}
+        {p.flow && <Flow flow={p.flow} />}
+      </div>
     </article>
   );
 }
@@ -141,15 +146,27 @@ function ProjectCard({ p, index }: { p: Featured; index: number }) {
 export function App() {
   useReveal();
   const active = useActiveSection();
-  const [scrolled, setScrolled] = useState(false);
-  const [menu, setMenu] = useState(false);
 
+  // Every project from the ring, with drawn covers turned into plain images once.
+  const drawn = useMemo(buildProjects, []);
+  const [projects, setProjects] = useState<Project[] | null>(null);
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 8);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
+    let live = true;
+    withPlainCovers(drawn).then((p) => live && setProjects(p));
+    return () => {
+      live = false;
+    };
+  }, [drawn]);
+
+  // Each project's ring card and number, by id.
+  const ring = useMemo(() => {
+    const m = new Map<string, Ring>();
+    (projects ?? []).forEach((p, i) => m.set(p.id, { project: p, number: i + 1 }));
+    return m;
+  }, [projects]);
+  const featuredIds = useMemo(() => new Set(featured.map((f) => f.id)), []);
+  const top = featured.map((f) => ring.get(f.id)).filter((r): r is Ring => !!r);
+  const rest = (projects ?? []).filter((p) => !featuredIds.has(p.id)).map((p) => ring.get(p.id)!);
 
   return (
     <>
@@ -157,90 +174,28 @@ export function App() {
         Skip to content
       </a>
 
-      <nav className={`nav ${scrolled ? "is-scrolled" : ""} ${menu ? "is-open" : ""}`} aria-label="Main">
-        <div className="nav-inner">
-          <a href="#top" className="brand" onClick={() => setMenu(false)}>
-            Michael Kokaly
-          </a>
-          <button className="menu-btn" aria-expanded={menu} aria-controls="nav-links" onClick={() => setMenu((m) => !m)}>
-            <span className="sr">Menu</span>
-            <span aria-hidden className="burger" />
-          </button>
-          <div className="nav-links" id="nav-links">
-            {nav.map(([id, label]) => (
-              <a key={id} href={`#${id}`} className={active === id ? "is-active" : ""} onClick={() => setMenu(false)}>
-                {label}
-              </a>
-            ))}
-            <OutLink to={links.resume} className="nav-cta">
-              Resume
-            </OutLink>
-          </div>
-        </div>
-      </nav>
+      <RingHero projects={projects} featured={featuredIds} active={active} />
 
       <main id="content">
-        <section className="hero" id="top">
-          <div className="wrap">
-            <p className="status reveal">
-              Open to SWE internships for Summer 2027
-            </p>
-            <h1 className="reveal">
-              I build backends, APIs <span className="soft">and the apps on top of them.</span>
-            </h1>
-            <p className="lede reveal">
-              <span className="hl">Computer Science at UIC. Software Engineering Intern at Mylon Education</span>, where I'm building an AI assistant
-              that answers HR policy questions and cites its sources. On my own time I build things like a live flight
-              tracker and a Redis-compatible database.
-            </p>
-            <div className="ctas reveal">
-              <a href="#projects" className="btn btn-primary">
-                View projects
-              </a>
-              <a href="#contact" className="btn btn-ghost">
-                Get in touch
-              </a>
-            </div>
-            <p className="hero-meta reveal">
-              <span>Chicago, IL</span>
-              <span className="dot" aria-hidden>·</span>
-              <OutLink to={links.github}>GitHub</OutLink>
-              <span className="dot" aria-hidden>·</span>
-              <OutLink to={links.linkedin}>LinkedIn</OutLink>
-              <span className="dot" aria-hidden>·</span>
-              <OutLink to={links.resume}>Resume</OutLink>
-            </p>
-          </div>
-        </section>
-
         <section className="section" id="projects">
           <div className="wrap">
             <SectionHead
               eyebrow="Featured projects"
-              title="Things I've built and shipped."
-              sub="Strongest first. Each one has its code on GitHub, and most are live."
+              title="Pulled out of the ring."
+              sub="Four projects, strongest first. Each one has its code on GitHub, and three are live. Click a card to jump to it."
             />
+            {top.length === 4 && <DropRow projects={top.map((r) => r.project)} numbers={top.map((r) => r.number)} />}
             <div className="projects">
               {featured.map((p, i) => (
-                <ProjectCard key={p.id} p={p} index={i} />
+                <ProjectBlock key={p.id} p={p} index={i} ring={ring.get(p.id)} />
               ))}
             </div>
 
-            <h3 className="more-title reveal">More from GitHub</h3>
-            <ul className="more">
-              {more.map((m) => (
-                <li key={m.name} className="reveal">
-                  <OutLink to={m.repo} className="more-card">
-                    <span className="more-lang">{m.lang}</span>
-                    <strong>{m.name}</strong>
-                    <span>{m.blurb}</span>
-                    <span className="more-arrow" aria-hidden>
-                      ↗
-                    </span>
-                  </OutLink>
-                </li>
-              ))}
-            </ul>
+            <div className="more-head reveal">
+              <h3 className="more-title">The rest of the ring</h3>
+              <p>Smaller builds, from a Palestinian Arabic speaking coach to C++ terminal games. Drag to browse, hover to watch, click to open on GitHub.</p>
+            </div>
+            {rest.length > 0 && <Carousel projects={rest.map((r) => r.project)} numbers={rest.map((r) => r.number)} />}
           </div>
         </section>
 
@@ -330,6 +285,7 @@ export function App() {
 
         <section className="section contact" id="contact">
           <div className="wrap">
+            <div className="mk-card reveal" aria-hidden="true">MK</div>
             <p className="eyebrow reveal">Contact</p>
             <h2 className="contact-title reveal">Let's build something together.</h2>
             <p className="section-sub reveal">

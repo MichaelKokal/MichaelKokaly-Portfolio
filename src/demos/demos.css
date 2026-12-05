@@ -1,8 +1,8 @@
 /* Each demo is drawn on a 360×640 screen and scaled down into the phone. */
-.screen { position: absolute; inset: 0; overflow: hidden; border-radius: 20px; }
+.screen { position: absolute; inset: 0; z-index: 6; overflow: hidden; border-radius: 15px; pointer-events: none; }
 .demo {
   position: absolute; top: 0; left: 0; width: 360px; height: 640px; overflow: hidden;
-  transform: scale(0.55); transform-origin: 0 0;
+  transform: scale(var(--demo-scale, 0.55)); transform-origin: 0 0;
   font-family: var(--sans); color: #0f172a; -webkit-font-smoothing: antialiased;
   animation: demo-in 0.35s ease-out both;
 }
@@ -69,10 +69,10 @@
 .globe-world {
   position: absolute; inset: 0; background-size: cover; background-position: center;
   transform-origin: 243px 353px;
-  animation: drift 6s ease-in-out infinite alternate;
+  animation: globe-drift 6s ease-in-out infinite alternate;
   transition: transform 1.1s cubic-bezier(0.6, 0, 0.2, 1);
 }
-@keyframes drift { to { background-position: 52% 49%; } }
+@keyframes globe-drift { to { background-position: 52% 49%; } }
 .globe.s3 .globe-world { transform: scale(2.3); }
 .globe-search {
   position: absolute; left: 16px; right: 16px; top: 28px;
