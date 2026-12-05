@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { LooseCard } from "./LooseCard";
 import type { Project } from "./ring/cards/projects";
 
@@ -19,6 +19,15 @@ const TO = [
   { y: 20, rz: 6 },
 ];
 
+const WIDE_W = 240;
+const PHONE_GAP = 16; // matches .drop-row's gap on phones
+
+// On phones the 2 x 2 grid fills the row edge to edge.
+function cardWidth(rowWidth: number) {
+  if (window.innerWidth >= 720) return WIDE_W;
+  return Math.min(WIDE_W, Math.floor((rowWidth - PHONE_GAP) / 2));
+}
+
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 
@@ -30,6 +39,14 @@ const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 export function DropRow({ projects, numbers }: { projects: Project[]; numbers: number[] }) {
   const row = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
+  const [width, setWidth] = useState(WIDE_W);
+
+  useEffect(() => {
+    const el = row.current!;
+    const ro = new ResizeObserver(() => setWidth(cardWidth(el.clientWidth)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     const el = row.current!;
@@ -80,7 +97,7 @@ export function DropRow({ projects, numbers }: { projects: Project[]; numbers: n
     <div className="drop-row" ref={row}>
       {projects.map((p, i) => (
         <div key={p.id} className="drop-card" ref={(n) => void (cards.current[i] = n)} onClickCapture={go(p.id)}>
-          <LooseCard project={p} number={numbers[i]} width={240} />
+          <LooseCard project={p} number={numbers[i]} width={width} />
         </div>
       ))}
       <div className="drop-shadow" aria-hidden="true" />

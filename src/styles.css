@@ -241,7 +241,7 @@ h2 { margin-top: 10px; font-family: var(--serif); font-size: clamp(40px, 6vw, 66
 
 @media (max-width: 900px) {
   .project { grid-template-columns: 1fr; gap: 28px; padding: 28px; }
-  .project .shot { max-width: 420px; margin-left: auto; margin-right: auto; }
+  .project .shot { width: 100%; max-width: 420px; margin-left: auto; margin-right: auto; }
 }
 @media (max-width: 560px) {
   .project { padding: 22px 18px; border-radius: 20px; }
@@ -531,7 +531,6 @@ h2 { margin-top: 10px; font-family: var(--serif); font-size: clamp(40px, 6vw, 66
 
   /* The featured cards land in a tidy 2 × 2 grid instead of a fan. */
   .drop-row { display: grid; grid-template-columns: repeat(2, max-content); justify-content: center; gap: 16px; margin: 0 0 48px; }
-  .drop-card .loose { --s: 0.82 !important; }
   .drop-shadow { display: none; }
 
   .section { padding: 72px 0; }
