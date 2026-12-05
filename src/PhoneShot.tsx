@@ -50,10 +50,34 @@ export function PhoneShot({ project, number, demo, image }: Props) {
 
   useEffect(() => {
     if (!touch || still || !demo || !box.current) return;
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { threshold: 0.6 });
-    io.observe(box.current);
-    return () => io.disconnect();
-  });
+    const el = box.current;
+    let cur: "off" | "on" | "out" = "off";
+    let hideTimer = 0;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          clearTimeout(hideTimer);
+          if (cur !== "on") setRun((r) => r + 1);
+          cur = "on";
+          setMode("on");
+        } else {
+          if (cur !== "on") return;
+          cur = "out";
+          setMode("out");
+          hideTimer = window.setTimeout(() => {
+            cur = "off";
+            setMode("off");
+          }, 300);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      clearTimeout(hideTimer);
+    };
+  }, [demo]);
 
   const move = (e: React.PointerEvent) => {
     if (still || e.pointerType !== "mouse") return;

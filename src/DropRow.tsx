@@ -80,7 +80,7 @@ export function DropRow({ projects, numbers }: { projects: Project[]; numbers: n
     <div className="drop-row" ref={row}>
       {projects.map((p, i) => (
         <div key={p.id} className="drop-card" ref={(n) => void (cards.current[i] = n)} onClickCapture={go(p.id)}>
-          <LooseCard project={p} number={numbers[i]} width={200} />
+          <LooseCard project={p} number={numbers[i]} width={240} />
         </div>
       ))}
       <div className="drop-shadow" aria-hidden="true" />
