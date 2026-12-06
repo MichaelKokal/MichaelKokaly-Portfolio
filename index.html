@@ -44,6 +44,10 @@
     </script>
 
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1d1f'/%3E%3Ctext x='16' y='21.5' font-family='Helvetica,Arial,sans-serif' font-weight='600' font-size='14' fill='%23fff' text-anchor='middle'%3EMK%3C/text%3E%3C/svg%3E" />
+    <!-- Crawlers read the fallback text; visitors never see it flash before the intro. -->
+    <style>
+      .seo-fallback { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -51,6 +55,7 @@
   <body>
     <div id="root">
       <!-- SEO fallback: replaced by React on load -->
+      <div class="seo-fallback">
       <h1>Michael Kokaly &middot; Software Engineer</h1>
       <p>Computer Science student in the Honors College at the University of Illinois Chicago. I build backends, APIs and the apps on top of them.</p>
 
@@ -87,6 +92,7 @@
 
       <h2>Contact</h2>
       <p>Open to software engineering internships. <a href="https://www.linkedin.com/in/michael-kokaly">LinkedIn</a> · <a href="https://github.com/MichaelKokal">GitHub</a></p>
+      </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
